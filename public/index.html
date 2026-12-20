@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chewylicious</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6f8,#22141b);--card:light-dark(#ffffff,#2e1c25);--ink:light-dark(#3b2430,#fbe9ef);--soft:light-dark(#8a6575,#c9a5b4);
+--pink:light-dark(#ff8fb1,#ff8fb1);--pinkbg:light-dark(#ffe1ea,#4a2534);--butter:light-dark(#ffd166,#ffd166);--choc:light-dark(#5b3a29,#f3c9a5);
+--line:light-dark(#f6d2dd,#4a2f3b);--ok:light-dark(#3f8f5a,#8fd6a5);--bad:light-dark(#c8364f,#ff8a9c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+#gate{max-width:460px;margin:30px auto;padding:0 16px}
+.who{margin-left:auto;text-align:right;font-size:13px;font-weight:700}
+.who button{border:0;background:#ffffff88;border-radius:10px;padding:6px 10px;font-weight:800;color:#3b2430;min-height:36px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--choc);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header{background:var(--pink);color:#3b2430}
+header .wrap{display:flex;align-items:center;gap:14px;padding-top:14px;padding-bottom:10px}
+header h1{font-size:clamp(30px,6vw,44px);font-weight:700;color:#3b2430}
+header p{margin:2px 0 0;font-weight:700;opacity:.8;font-size:15px}
+.mascot{width:64px;height:58px;flex:none}
+nav{background:var(--pink);position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+nav button{flex:none;border:0;border-radius:999px;padding:10px 16px;min-height:44px;background:#ffffff88;color:#3b2430;font-weight:800}
+nav button[aria-current=true]{background:#fff;box-shadow:0 2px 0 #3b243033}
+main .wrap{padding-top:18px;padding-bottom:40px}
+.view{display:none}.view.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:0;border-radius:14px;min-height:44px;padding:10px 16px;font-weight:800;background:var(--pinkbg);color:var(--ink)}
+.btn.main{background:var(--choc);color:var(--bg)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;min-height:40px;font-weight:700;font-size:14px}
+.chip[aria-pressed=true]{background:var(--butter);border-color:var(--butter);color:#3b2430}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.muted{color:var(--soft);font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;background:var(--pinkbg)}
+.tag.sweet{background:#ffe1ea;color:#7a2945}.tag.savory{background:#ffefc2;color:#6b4a00}
+.secthead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.secthead h2{font-size:clamp(26px,5vw,36px)}
+input,select,textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:16px;min-height:44px}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:800;font-size:14px;margin:10px 0 4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+/* chat */
+#chatlog{display:flex;flex-direction:column;gap:10px;min-height:42vh;max-height:62vh;overflow-y:auto;padding:4px 2px 10px}
+.msg{max-width:88%;padding:12px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--choc);color:var(--bg);border-bottom-right-radius:6px}
+.msg.ai{align-self:flex-start;background:var(--card);border:2px solid var(--line);border-bottom-left-radius:6px}
+.msg .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.act{font-size:13px;font-weight:800;background:var(--pinkbg);border-radius:10px;padding:4px 8px;display:inline-flex;gap:6px;align-items:center}
+.act button{border:0;background:none;text-decoration:underline;font-weight:800;padding:0;font-size:13px}
+.src{font-size:13px;margin-top:6px}.src a{color:inherit}
+.hello{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-bottom:10px}
+.hello svg{width:96px;height:88px}
+.hello h2{font-size:clamp(26px,5vw,38px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#chatform{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+#chatform textarea{min-height:48px;height:48px}
+/* money */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat b{display:block;font-family:Fredoka,sans-serif;font-size:clamp(20px,4.4vw,32px);line-height:1.1}
+.stat.profit{background:var(--butter);border-color:var(--butter);color:#3b2430}
+.bar{display:grid;grid-template-columns:8em minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--pink)}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+.in{color:var(--ok);font-weight:800}.out{color:var(--bad);font-weight:800}
+.x{border:0;background:none;color:var(--soft);font-size:20px;min-width:36px;min-height:36px}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dow{font-size:12px;font-weight:800;color:var(--soft);text-align:center}
+.day{min-height:74px;border-radius:12px;background:var(--card);border:2px solid var(--line);padding:4px;font-size:12px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.day.out-m{opacity:.4}.day.today{border-color:var(--choc)}
+.day .ev{background:var(--pinkbg);border-radius:6px;padding:1px 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700}
+.ev.drop{background:var(--pink);color:#3b2430}.ev.prep{background:#ffefc2;color:#5b3a00}.ev.shop{background:#dff1ff;color:#123a57}
+/* pantry */
+.flag{font-weight:800;font-size:13px}.flag.soon{color:#a86b00}.flag.gone{color:var(--bad)}
+dialog{border:0;border-radius:22px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#3b243066}
+dialog form{padding:18px}
+dialog h3{font-size:26px;margin-bottom:6px}
+.detail pre{white-space:pre-wrap;font:inherit;margin:0}
+.detail h3{font-size:20px;margin:14px 0 4px}
+.note{background:var(--pinkbg);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin-bottom:12px}
+.empty{text-align:center;padding:30px 10px;color:var(--soft)}
+@media(max-width:600px){.stats{grid-template-columns:minmax(0,1fr)}.day{min-height:56px}.day .ev{font-size:10px}.two{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:6em minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:no-preference){.msg{animation:pop .2s ease-out}@keyframes pop{from{transform:scale(.96);opacity:0}}}
+</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+<svg class="mascot" viewBox="0 0 120 108" aria-hidden="true"><ellipse cx="60" cy="62" rx="54" ry="42" fill="#fff"/><ellipse cx="60" cy="100" rx="40" ry="5" fill="#3b243022"/><circle cx="42" cy="58" r="5" fill="#3b2430"/><circle cx="78" cy="58" r="5" fill="#3b2430"/><path d="M54 68 q6 6 12 0" stroke="#3b2430" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="70" rx="8" ry="5" fill="#ff8fb1"/><ellipse cx="88" cy="70" rx="8" ry="5" fill="#ff8fb1"/><path d="M48 22 q12 -16 24 0" fill="#7bb661"/></svg>
+<div><h1>Chewylicious</h1><p>Rani's kitchen, recipes, money and plans</p></div>
+<div class="who"><span id="who"></span><br><button id="signout" type="button">Sign out</button></div>
+</div></header>
+<section id="gate" hidden><div class="card">
+<h2 style="font-size:30px">Sign in</h2>
+<p class="muted">Type your email and we'll send you a sign-in link. No password needed.</p>
+<form id="g-form"><label for="g-email">Email</label><input id="g-email" type="email" autocomplete="email" required>
+<div class="row" style="margin-top:12px"><button class="btn main" id="g-send">Send sign-in link</button></div></form>
+<div id="g-code-row" hidden><label for="g-code">Or type the code from the email</label><div class="row"><input id="g-code" inputmode="numeric" autocomplete="one-time-code" style="flex:1 1 140px"><button class="btn" id="g-verify" type="button">Sign in</button></div></div>
+<p id="g-msg" class="muted" style="margin-top:12px"></p>
+</div></section>
+<nav><div class="wrap" role="tablist">
+<button data-v="ask" aria-current="true">Ask Claude</button>
+<button data-v="recipes">Recipes</button>
+<button data-v="pantry">Storage</button>
+<button data-v="money">Money</button>
+<button data-v="calendar">Calendar</button>
+</div></nav>
+<main><div class="wrap">
+<div id="status" class="note" hidden></div>
+
+<section class="view on" id="v-ask">
+<div class="hello">
+<svg viewBox="0 0 120 108" aria-hidden="true"><ellipse cx="60" cy="62" rx="54" ry="42" fill="#ffe1ea"/><circle cx="42" cy="58" r="5" fill="#3b2430"/><circle cx="78" cy="58" r="5" fill="#3b2430"/><path d="M54 68 q6 6 12 0" stroke="#3b2430" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="70" rx="8" ry="5" fill="#ff8fb1"/><ellipse cx="88" cy="70" rx="8" ry="5" fill="#ff8fb1"/><path d="M48 22 q12 -16 24 0" fill="#7bb661"/></svg>
+<div><h2>Hi Rani, what are we making?</h2><p class="muted" style="margin:6px 0 0">Ask in English or Bahasa Indonesia. I can read and change your recipes, storage list, money log and calendar, and look things up on the web.</p></div>
+</div>
+<div class="chips" id="quick"></div>
+<div id="chatlog" aria-live="polite"></div>
+<form id="chatform">
+<textarea id="chatin" placeholder="Ask anything, e.g. scale my mochi to 40 pieces" aria-label="Message to Claude"></textarea>
+<button class="btn main" id="send">Send</button>
+</form>
+<div class="row"><button class="btn small" id="clearchat" type="button">New chat</button><span class="muted" id="aistate"></span></div>
+</section>
+
+<section class="view" id="v-recipes">
+<div class="secthead"><h2>Recipes</h2><button class="btn main" data-new="recipe">Add recipe</button></div>
+<div class="row" style="margin-bottom:12px">
+<input id="rsearch" placeholder="Search recipes" style="flex:1 1 200px" aria-label="Search recipes">
+<button class="chip" data-line="all" aria-pressed="true">All</button><button class="chip" data-line="sweet" aria-pressed="false">Sweet</button><button class="chip" data-line="savory" aria-pressed="false">Savory</button>
+</div>
+<div class="grid" id="rlist"></div>
+<div class="card detail" id="rdetail" hidden></div>
+</section>
+
+<section class="view" id="v-pantry">
+<div class="secthead"><h2>Storage</h2><button class="btn main" data-new="pantry">Add item</button></div>
+<div class="row" style="margin-bottom:12px" id="locchips"></div>
+<div class="card"><table><thead><tr><th>Item</th><th>Where</th><th>Amount</th><th>Use by</th><th></th></tr></thead><tbody id="plist"></tbody></table></div>
+<p class="muted">Tip: each recipe also has its own storage notes (how long it keeps, fridge or room temp).</p>
+</section>
+
+<section class="view" id="v-money">
+<div class="secthead"><h2 id="mtitle">Money</h2>
+<div class="row"><button class="btn small" id="mprev" aria-label="Previous month">‹</button><span id="mlabel" style="font-weight:800"></span><button class="btn small" id="mnext" aria-label="Next month">›</button><button class="btn main" data-new="money">Add entry</button></div></div>
+<div class="stats"><div class="card stat"><span class="muted">Came in</span><b id="sin" class="in"></b></div><div class="card stat"><span class="muted">Went out</span><b id="sout" class="out"></b></div><div class="card stat profit"><span>Kept</span><b id="sprof"></b></div></div>
+<div class="card" style="margin-bottom:12px"><h3 style="font-size:20px;margin-bottom:6px">Where the money went</h3><div id="mbars"></div></div>
+<div class="card"><table><thead><tr><th>Date</th><th>What</th><th class="num">Amount</th><th></th></tr></thead><tbody id="mlist"></tbody></table></div>
+</section>
+
+<section class="view" id="v-calendar">
+<div class="secthead"><h2 id="clabel"></h2>
+<div class="row"><button class="btn small" id="cprev" aria-label="Previous month">‹</button><button class="btn small" id="ctoday">Today</button><button class="btn small" id="cnext" aria-label="Next month">›</button><button class="btn main" data-new="event">Add to calendar</button></div></div>
+<div class="cal" id="cal"></div>
+<h3 style="font-size:22px;margin:18px 0 8px">Coming up</h3>
+<div id="upcoming"></div>
+</section>
+</div></main>
+
+<dialog id="d-recipe"><form method="dialog" id="f-recipe">
+<h3 id="rf-title">Recipe</h3>
+<label for="r-name">Name</label><input id="r-name" required>
+<div class="two"><div><label for="r-line">Line</label><select id="r-line"><option value="sweet">Sweet</option><option value="savory">Savory</option></select></div>
+<div><label for="r-yield">Makes</label><input id="r-yield" placeholder="e.g. 12 mochi"></div></div>
+<label for="r-ingredients">Ingredients</label><textarea id="r-ingredients" placeholder="One per line"></textarea>
+<label for="r-steps">Steps</label><textarea id="r-steps"></textarea>
+<label for="r-storage">Storage</label><textarea id="r-storage" style="min-height:70px" placeholder="Where to keep it and for how long"></textarea>
+<label for="r-notes">Notes</label><textarea id="r-notes" style="min-height:70px"></textarea>
+<div class="row" style="margin-top:14px;justify-content:space-between"><button class="btn" type="button" id="r-del">Delete</button><div class="row"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn main" id="r-save">Save</button></div></div>
+</form></dialog>
+
+<dialog id="d-pantry"><form method="dialog" id="f-pantry">
+<h3>Storage item</h3>
+<label for="p-item">Item</label><input id="p-item" required placeholder="e.g. Glutinous rice flour">
+<div class="two"><div><label for="p-qty">Amount</label><input id="p-qty" placeholder="e.g. 2 kg"></div>
+<div><label for="p-loc">Where</label><select id="p-loc"><option>Shelf</option><option>Fridge</option><option>Freezer</option><option>Trolley</option></select></div></div>
+<label for="p-best">Use by</label><input id="p-best" type="date">
+<label for="p-note">Note</label><input id="p-note" placeholder="e.g. keep sealed, humid">
+<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn main">Save</button></div>
+</form></dialog>
+
+<dialog id="d-money"><form method="dialog" id="f-money">
+<h3>Money entry</h3>
+<div class="two"><div><label for="m-type">Type</label><select id="m-type"><option value="in">Money in (sale)</option><option value="out">Money out (expense)</option></select></div>
+<div><label for="m-date">Date</label><input id="m-date" type="date" required></div></div>
+<label for="m-amount">Amount (Rp)</label><input id="m-amount" type="number" inputmode="numeric" min="0" step="500" required>
+<label for="m-cat">Category</label><input id="m-cat" list="cats" placeholder="e.g. Ingredients, Packaging, GoFood sales">
+<datalist id="cats"><option>Ingredients</option><option>Packaging</option><option>Equipment</option><option>Delivery app fees</option><option>Transport</option><option>Direct sales</option><option>GoFood sales</option><option>GrabFood sales</option><option>ShopeeFood sales</option></datalist>
+<label for="m-note">Note</label><input id="m-note">
+<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn main">Save</button></div>
+</form></dialog>
+
+<dialog id="d-event"><form method="dialog" id="f-event">
+<h3>Calendar</h3>
+<label for="e-title">What</label><input id="e-title" required placeholder="e.g. Mochi drop #1">
+<div class="two"><div><label for="e-date">Date</label><input id="e-date" type="date" required></div>
+<div><label for="e-time">Time</label><input id="e-time" type="time"></div></div>
+<label for="e-kind">Kind</label><select id="e-kind"><option value="drop">Drop / orders due</option><option value="prep">Prep / baking</option><option value="shop">Shopping</option><option value="other">Other</option></select>
+<label for="e-note">Note</label><input id="e-note">
+<div class="row" style="margin-top:14px;justify-content:space-between"><button class="btn" type="button" id="e-del">Delete</button><div class="row"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn main">Save</button></div></div>
+</form></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return y?new Date(y,m-1,d||1):null};
+const today=()=>ymd(new Date());
+const rp=n=>'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID');
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const TABLE={recipes:'chewy_recipes',pantry:'chewy_pantry',money:'chewy_money',events:'chewy_events'};
+const S={recipes:[],pantry:[],money:[],events:[]};
+const CFG=window.CHEWY_CONFIG||{};
+const sb=window.supabase&&CFG.supabaseUrl?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey):null;
+let session=null;
+
+/* ---------- tabs ---------- */
+const views=['ask','recipes','pantry','money','calendar'];
+function show(v){if(!views.includes(v))v='ask';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.v;show(b.dataset.v)}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+function status(t){const s=$('status');s.hidden=!t;s.textContent=t||''}
+
+/* ---------- sign in ---------- */
+const gate=$('gate'),appEls=[document.querySelector('nav'),document.querySelector('main')];
+function showGate(on,msg){gate.hidden=!on;appEls.forEach(e=>e.hidden=on);if(msg!==undefined)$('g-msg').textContent=msg}
+$('g-form').addEventListener('submit',async e=>{
+  e.preventDefault();if(!sb)return;
+  const email=$('g-email').value.trim();if(!email)return;
+  $('g-send').disabled=true;$('g-msg').textContent='Sending…';
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+  $('g-send').disabled=false;
+  if(error){$('g-msg').textContent='Could not send the email: '+error.message;return}
+  $('g-msg').textContent='Check your email for a sign-in link (or a 6-digit code to type below).';$('g-code-row').hidden=false;
+});
+$('g-verify').addEventListener('click',async()=>{
+  const email=$('g-email').value.trim(),token=$('g-code').value.trim();if(!email||!token)return;
+  const {error}=await sb.auth.verifyOtp({email,token,type:'email'});
+  if(error)$('g-msg').textContent='That code did not work: '+error.message;
+});
+$('signout').addEventListener('click',()=>sb&&sb.auth.signOut());
+
+/* ---------- data ---------- */
+function friendly(err){const m=String(err&&err.message||err||'');return /row-level security|permission/i.test(m)?'Your email is not on the Chewylicious team list yet. Ask Zane to add it.':'Something went wrong: '+m}
+async function loadAll(){
+  const res=await Promise.all(Object.entries(TABLE).map(([k,t])=>sb.from(t).select('*').order('updated_at',{ascending:false}).then(r=>[k,r])));
+  let bad=null;for(const [k,r] of res){if(r.error){bad=r.error;continue}S[k]=r.data||[];render(k)}
+  status(bad?friendly(bad):'');
+}
+async function save(col,id,data){
+  if(!sb||!session){status('Please sign in first.');throw new Error('signed out')}
+  const row={...data};for(const k of ['best','date'])if(k in row&&row[k]==='')row[k]=null;
+  if(col==='events'&&!row.date)row.date=today();
+  const q=id?sb.from(TABLE[col]).update(row).eq('id',id):sb.from(TABLE[col]).insert(row);
+  const {data:out,error}=await q.select().single();
+  if(error){status(friendly(error));throw error}
+  const i=S[col].findIndex(x=>x.id===out.id);if(i>=0)S[col][i]=out;else S[col].unshift(out);render(col);return out.id;
+}
+async function remove(col,id){if(!sb)return;const {error}=await sb.from(TABLE[col]).delete().eq('id',id);if(error){status(friendly(error));return}S[col]=S[col].filter(x=>x.id!==id);render(col)}
+const byId=(col,id)=>S[col].find(x=>x.id===id);
+
+if(!sb){showGate(true,'This app is not set up yet: config.js is missing the Supabase details.')}
+else{
+  sb.auth.onAuthStateChange((ev,s)=>{
+    const was=session;session=s;
+    if(s){showGate(false);$('who').textContent=s.user.email;if(!was)loadAll()}else showGate(true);
+  });
+  addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&session)loadAll()});
+}
+
+function render(col){if(col==='recipes')renderRecipes();if(col==='pantry')renderPantry();if(col==='money')renderMoney();if(col==='events')renderCal()}
+
+/* ---------- recipes ---------- */
+let rline='all',ropen=null;
+document.querySelectorAll('[data-line]').forEach(b=>b.addEventListener('click',()=>{rline=b.dataset.line;document.querySelectorAll('[data-line]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRecipes()}));
+$('rsearch').addEventListener('input',renderRecipes);
+function renderRecipes(){
+  const q=$('rsearch').value.toLowerCase();
+  const list=S.recipes.filter(r=>(rline==='all'||r.line===rline)&&(!q||(r.name+' '+r.ingredients).toLowerCase().includes(q))).sort((a,b)=>String(a.name).localeCompare(b.name));
+  $('rlist').innerHTML=list.length?list.map(r=>`<button class="card" style="text-align:left" data-r="${esc(r.id)}"><span class="tag ${r.line==='savory'?'savory':'sweet'}">${r.line==='savory'?'Savory':'Sweet'}</span><h3 style="font-size:22px;margin:8px 0 4px">${esc(r.name)}</h3><span class="muted">${esc(r.yield||'')}${r.storage?' · keeps: '+esc(String(r.storage).split('\n')[0].slice(0,60)):''}</span></button>`).join(''):`<div class="empty card">No recipes yet. Add one, or ask Claude to write one down for you.</div>`;
+  $('rlist').querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>openRecipe(b.dataset.r)));
+  if(ropen)openRecipe(ropen,true);
+}
+function openRecipe(id,quiet){
+  const r=byId('recipes',id),d=$('rdetail');
+  if(!r){d.hidden=true;ropen=null;return}
+  ropen=id;d.hidden=false;
+  d.innerHTML=`<div class="secthead"><div><span class="tag ${r.line==='savory'?'savory':'sweet'}">${r.line==='savory'?'Savory':'Sweet'}</span><h2 style="font-size:30px;margin-top:6px">${esc(r.name)}</h2><span class="muted">${esc(r.yield||'')}</span></div><div class="row"><button class="btn small" id="rd-ask">Ask Claude to adapt</button><button class="btn small" id="rd-edit">Edit</button><button class="btn small" id="rd-close">Close</button></div></div>
+  <h3>Ingredients</h3><pre>${esc(r.ingredients||'—')}</pre><h3>Steps</h3><pre>${esc(r.steps||'—')}</pre><h3>Storage</h3><pre>${esc(r.storage||'Not written yet')}</pre>${r.notes?`<h3>Notes</h3><pre>${esc(r.notes)}</pre>`:''}`;
+  $('rd-close').onclick=()=>{d.hidden=true;ropen=null};
+  $('rd-edit').onclick=()=>openForm('recipe',id);
+  $('rd-ask').onclick=()=>{show('ask');location.hash='ask';$('chatin').value=`For my "${r.name}" recipe: `;$('chatin').focus()};
+  if(!quiet)d.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- pantry ---------- */
+let ploc='All';
+function renderPantry(){
+  const locs=['All','Shelf','Fridge','Freezer','Trolley'];
+  $('locchips').innerHTML=locs.map(l=>`<button class="chip" data-loc="${l}" aria-pressed="${l===ploc}">${l}</button>`).join('');
+  $('locchips').querySelectorAll('[data-loc]').forEach(b=>b.addEventListener('click',()=>{ploc=b.dataset.loc;renderPantry()}));
+  const t=parseD(today());
+  const list=S.pantry.filter(p=>ploc==='All'||p.loc===ploc).sort((a,b)=>(a.best||'9999').localeCompare(b.best||'9999'));
+  $('plist').innerHTML=list.length?list.map(p=>{let f='';const b=parseD(p.best);if(b){const days=Math.round((b-t)/864e5);f=days<0?'<span class="flag gone">past date</span>':days<=3?`<span class="flag soon">${days===0?'today':days+' day'+(days>1?'s':'')}</span>`:''}
+    return `<tr><td><b>${esc(p.item)}</b>${p.note?`<br><span class="muted">${esc(p.note)}</span>`:''}</td><td>${esc(p.loc||'')}</td><td>${esc(p.qty||'')}</td><td>${esc(p.best||'')} ${f}</td><td><button class="x" data-pe="${esc(p.id)}" aria-label="Edit">✎</button><button class="x" data-pd="${esc(p.id)}" aria-label="Remove">×</button></td></tr>`}).join(''):`<tr><td colspan="5" class="empty">Nothing here yet.</td></tr>`;
+  $('plist').querySelectorAll('[data-pe]').forEach(b=>b.addEventListener('click',()=>openForm('pantry',b.dataset.pe)));
+  $('plist').querySelectorAll('[data-pd]').forEach(b=>b.addEventListener('click',()=>remove('pantry',b.dataset.pd)));
+}
+
+/* ---------- money ---------- */
+let mMonth=new Date();mMonth.setDate(1);
+$('mprev').onclick=()=>{mMonth.setMonth(mMonth.getMonth()-1);renderMoney()};
+$('mnext').onclick=()=>{mMonth.setMonth(mMonth.getMonth()+1);renderMoney()};
+function monthKey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)}
+function renderMoney(){
+  const k=monthKey(mMonth);$('mlabel').textContent=MONTHS[mMonth.getMonth()]+' '+mMonth.getFullYear();
+  const list=S.money.filter(m=>String(m.date).startsWith(k)).sort((a,b)=>String(b.date).localeCompare(a.date));
+  const tin=list.filter(m=>m.type==='in').reduce((s,m)=>s+(+m.amount||0),0),tout=list.filter(m=>m.type!=='in').reduce((s,m)=>s+(+m.amount||0),0);
+  $('sin').textContent=rp(tin);$('sout').textContent=rp(tout);$('sprof').textContent=rp(tin-tout);
+  const cats={};list.filter(m=>m.type!=='in').forEach(m=>{const c=m.cat||'Other';cats[c]=(cats[c]||0)+(+m.amount||0)});
+  const arr=Object.entries(cats).sort((a,b)=>b[1]-a[1]),max=arr[0]?.[1]||1;
+  $('mbars').innerHTML=arr.length?arr.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><i style="width:${Math.max(3,v/max*100)}%"></i><b>${rp(v)}</b></div>`).join(''):'<p class="muted">No expenses logged this month.</p>';
+  $('mlist').innerHTML=list.length?list.map(m=>`<tr><td>${esc(String(m.date).slice(5))}</td><td><b>${esc(m.cat||'')}</b>${m.note?`<br><span class="muted">${esc(m.note)}</span>`:''}</td><td class="num ${m.type==='in'?'in':'out'}">${m.type==='in'?'+':'−'}${rp(m.amount)}</td><td><button class="x" data-me="${esc(m.id)}" aria-label="Edit">✎</button><button class="x" data-md="${esc(m.id)}" aria-label="Remove">×</button></td></tr>`).join(''):`<tr><td colspan="4" class="empty">No entries for this month.</td></tr>`;
+  $('mlist').querySelectorAll('[data-me]').forEach(b=>b.addEventListener('click',()=>openForm('money',b.dataset.me)));
+  $('mlist').querySelectorAll('[data-md]').forEach(b=>b.addEventListener('click',()=>remove('money',b.dataset.md)));
+}
+
+/* ---------- calendar ---------- */
+let cMonth=new Date();cMonth.setDate(1);
+$('cprev').onclick=()=>{cMonth.setMonth(cMonth.getMonth()-1);renderCal()};
+$('cnext').onclick=()=>{cMonth.setMonth(cMonth.getMonth()+1);renderCal()};
+$('ctoday').onclick=()=>{cMonth=new Date();cMonth.setDate(1);renderCal()};
+function renderCal(){
+  $('clabel').textContent=MONTHS[cMonth.getMonth()]+' '+cMonth.getFullYear();
+  const start=new Date(cMonth);start.setDate(1-((start.getDay()+6)%7));
+  const t=today();let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);
+    const evs=S.events.filter(e=>e.date===k).sort((a,b)=>String(a.time||'').localeCompare(b.time||''));
+    h+=`<button class="day ${d.getMonth()!==cMonth.getMonth()?'out-m':''} ${k===t?'today':''}" data-day="${k}" aria-label="${k}${evs.length?', '+evs.length+' planned':''}"><b>${d.getDate()}</b>${evs.map(e=>`<span class="ev ${esc(e.kind)}">${esc(e.title)}</span>`).join('')}</button>`}
+  $('cal').innerHTML=h;
+  $('cal').querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{const ev=S.events.find(e=>e.date===b.dataset.day);ev?openForm('event',ev.id):openForm('event',null,{date:b.dataset.day})}));
+  const up=S.events.filter(e=>e.date>=t).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,8);
+  $('upcoming').innerHTML=up.length?up.map(e=>`<button class="card" style="display:flex;gap:12px;width:100%;text-align:left;margin-bottom:8px;align-items:center" data-ev="${esc(e.id)}"><span class="ev ${esc(e.kind)}" style="border-radius:10px;padding:6px 10px;font-weight:800;white-space:nowrap">${esc(parseD(e.date)?.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))}</span><span><b>${esc(e.title)}</b>${e.time?' · '+esc(e.time):''}${e.note?`<br><span class="muted">${esc(e.note)}</span>`:''}</span></button>`).join(''):'<p class="muted">Nothing planned yet.</p>';
+  $('upcoming').querySelectorAll('[data-ev]').forEach(b=>b.addEventListener('click',()=>openForm('event',b.dataset.ev)));
+}
+
+/* ---------- forms ---------- */
+const FORMS={
+  recipe:{col:'recipes',f:{name:'r-name',line:'r-line',yield:'r-yield',ingredients:'r-ingredients',steps:'r-steps',storage:'r-storage',notes:'r-notes'}},
+  pantry:{col:'pantry',f:{item:'p-item',qty:'p-qty',loc:'p-loc',best:'p-best',note:'p-note'}},
+  money:{col:'money',f:{type:'m-type',date:'m-date',amount:'m-amount',cat:'m-cat',note:'m-note'}},
+  event:{col:'events',f:{title:'e-title',date:'e-date',time:'e-time',kind:'e-kind',note:'e-note'}}
+};
+let editing={};
+function openForm(kind,id,preset){
+  const F=FORMS[kind],cur=id?byId(F.col,id):null,base=cur||{date:today(),line:'sweet',loc:'Shelf',type:'out',kind:'drop',...preset};
+  editing[kind]=id||null;
+  for(const [k,el] of Object.entries(F.f))$(el).value=base[k]??'';
+  if(kind==='recipe'){$('rf-title').textContent=id?'Edit recipe':'New recipe';$('r-del').hidden=!id}
+  if(kind==='event')$('e-del').hidden=!id;
+  $('d-'+kind).showModal();
+}
+document.querySelectorAll('[data-new]').forEach(b=>b.addEventListener('click',()=>openForm(b.dataset.new)));
+for(const kind of Object.keys(FORMS)){
+  $('f-'+kind).addEventListener('submit',async e=>{
+    if(e.submitter&&e.submitter.value==='cancel')return;
+    e.preventDefault();const F=FORMS[kind],data={};
+    for(const [k,el] of Object.entries(F.f))data[k]=kind==='money'&&k==='amount'?Number($(el).value)||0:$(el).value.trim();
+    try{const id=await save(F.col,editing[kind],data);$('d-'+kind).close();$('f-'+kind).reset();if(kind==='recipe')ropen=id}catch(_){}
+  });
+}
+$('r-del').onclick=async()=>{if(editing.recipe&&$('r-del').dataset.sure){await remove('recipes',editing.recipe);ropen=null;$('d-recipe').close()}else{$('r-del').dataset.sure=1;$('r-del').textContent='Tap again to delete';setTimeout(()=>{delete $('r-del').dataset.sure;$('r-del').textContent='Delete'},3000)}};
+$('e-del').onclick=async()=>{if(editing.event){await remove('events',editing.event);$('d-event').close()}};
+
+/* ---------- Claude ---------- */
+let busy=false;
+let chat=[];try{chat=JSON.parse(localStorage.getItem('cl-chat')||'[]')}catch(_){}
+const keep=()=>{try{localStorage.setItem('cl-chat',JSON.stringify(chat.slice(-30)))}catch(_){}};
+const QUICK=['Is the weather OK for a drop this weekend?','Scale my mochi recipe to 40 pieces','What are kawaii mochi sellers near Tangerang charging?','How did I do this month?','Put a mochi drop on Saturday','How long does my katsu curry keep?'];
+$('quick').innerHTML=QUICK.map(q=>`<button class="chip" type="button">${esc(q)}</button>`).join('');
+$('quick').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{$('chatin').value=b.textContent;ask()}));
+
+function drawChat(){
+  const log=$('chatlog');
+  log.innerHTML=chat.length?'':'<div class="empty">Your chat with Claude shows up here.</div>';
+  chat.forEach((m,i)=>log.appendChild(msgEl(m,i)));
+  log.scrollTop=log.scrollHeight;
+}
+function msgEl(m,i){
+  const d=document.createElement('div');d.className='msg '+(m.role==='user'?'me':'ai');
+  d.appendChild(document.createTextNode(m.content||'…'));
+  if(m.acts&&m.acts.length){const a=document.createElement('div');a.className='acts';m.acts.forEach((x,j)=>{const s=document.createElement('span');s.className='act';s.textContent=x.label;if(!x.undone&&x.col){const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>undo(i,j);s.appendChild(u)}else if(x.undone){s.append(' (undone)')}a.appendChild(s)});d.appendChild(a)}
+  if(m.sources&&m.sources.length){const s=document.createElement('div');s.className='src';s.append('Sources: ');m.sources.slice(0,5).forEach((x,k)=>{if(!/^https?:\/\//.test(x.url))return;const l=document.createElement('a');l.href=x.url;l.target='_blank';l.rel='noopener';l.textContent=x.title||x.url;if(k)s.append(' · ');s.appendChild(l)});d.appendChild(s)}
+  return d;
+}
+async function undo(i,j){
+  const x=chat[i].acts[j],t=TABLE[x.col];
+  let r;if(x.prev){const {id,updated_at,...rest}=x.prev;r=await sb.from(t).update(rest).eq('id',x.id)}else r=await sb.from(t).delete().eq('id',x.id);
+  if(r.error){status(friendly(r.error));return}
+  x.undone=true;keep();drawChat();loadAll();
+}
+$('clearchat').onclick=()=>{chat=[];keep();drawChat()};
+drawChat();
+
+async function ask(){
+  const text=$('chatin').value.trim();if(!text||busy)return;
+  if(!session){status('Please sign in first.');return}
+  busy=true;$('send').disabled=true;$('chatin').value='';
+  chat.push({role:'user',content:text});const reply={role:'assistant',content:'Thinking…',acts:[]};chat.push(reply);keep();drawChat();
+  const hist=chat.slice(0,-1).slice(-16).map(m=>({role:m.role,content:m.content||''}));
+  try{
+    const {data,error}=await sb.functions.invoke('chat',{body:{messages:hist}});
+    if(error){
+      let code='';try{code=(await error.context.json()).error}catch(_){}
+      reply.content=code==='not_allowed'?'Your email is not on the Chewylicious team list yet. Ask Zane to add it.':code==='busy'?'I\'m a bit busy right now. Try again in a minute.':'Something went wrong. Please try again.';
+    }else{
+      reply.content=data.text||'(no answer)';
+      reply.acts=(data.actions||[]).map(a=>({label:a.label,col:a.collection,id:a.id,prev:a.prev}));
+      reply.sources=data.sources||[];
+      if(reply.acts.length)loadAll();
+    }
+  }catch(e){reply.content='Could not reach Claude. Check your connection and try again.'}
+  busy=false;$('send').disabled=false;keep();drawChat();
+}
+$('chatform').addEventListener('submit',e=>{e.preventDefault();ask()});
+$('chatin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();ask()}});
+
+renderRecipes();renderPantry();renderMoney();renderCal();
+}
+</script>
+</body>
+</html>
