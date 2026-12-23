@@ -8,9 +8,17 @@ Rani's companion app for Chewylicious: recipes (with storage notes), a storage l
 |---|---|---|
 | `public/` | Cloudflare Workers static assets (`wrangler.jsonc`) | The app itself: one HTML page plus `config.js` |
 | `supabase/migrations/` | Supabase Postgres | `chewy_*` tables, the email allow list, row-level security |
+| `supabase/functions/link-login/` | Supabase Edge Function (JWT check off) | Turns a personal link into a sign-in |
 | `supabase/functions/chat/` | Supabase Edge Function | Talks to the Claude API with tools for her data, weather (Open-Meteo) and web search |
 
-Sign-in is by email and password (Supabase Auth), so no emails are sent. Only emails listed in `chewy_allowed_emails` can read or change anything.
+Sign-in is by **personal secret link**: opening it signs that device in, with no email or password. A password sign-in also works as a fallback. Only emails listed in `chewy_allowed_emails` can read or change anything.
+
+```sql
+select chewy_make_link('someone@example.com', 'Rani');  -- makes a link (and adds the email to the allow list)
+select chewy_revoke_links('someone@example.com');       -- turns all of that person's links off
+```
+
+Only a SHA-256 hash of each link key is stored (`chewy_access_links`). The `link-login` function swaps a valid key for a one-time Supabase sign-in token, so no email is ever sent. Treat a link like a password: anyone who has it can get in until it's revoked.
 
 All tables use the `chewy_` prefix because they share a Supabase project with other apps.
 
@@ -40,4 +48,4 @@ Every chat turn is written to `chewy_chat_log`, with the question, the answer, a
 
 - Page: merge to `main` and the Cloudflare Worker redeploys.
 - Database: add a new file in `supabase/migrations/` and apply it (`supabase db push`, or paste it into the SQL editor).
-- Chat function: `supabase functions deploy chat --project-ref bhreywpgjieronbkdxvb`.
+- Functions: `supabase functions deploy chat --project-ref bhreywpgjieronbkdxvb`, and `supabase functions deploy link-login --no-verify-jwt --project-ref bhreywpgjieronbkdxvb`.
