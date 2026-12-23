@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers Builds deploys this repo. Only the app in public/ is served;
+  // the rest of the repo (Supabase code, README) stays private.
+  "name": "chewylicious",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "single-page-application"
+  }
+}
