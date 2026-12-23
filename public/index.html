@@ -108,10 +108,9 @@ dialog h3{font-size:26px;margin-bottom:6px}
 </div></header>
 <section id="gate" hidden><div class="card">
 <h2 style="font-size:30px">Sign in</h2>
-<p class="muted">Type your email and we'll send you a sign-in link. No password needed.</p>
-<form id="g-form"><label for="g-email">Email</label><input id="g-email" type="email" autocomplete="email" required>
-<div class="row" style="margin-top:12px"><button class="btn main" id="g-send">Send sign-in link</button></div></form>
-<div id="g-code-row" hidden><label for="g-code">Or type the code from the email</label><div class="row"><input id="g-code" inputmode="numeric" autocomplete="one-time-code" style="flex:1 1 140px"><button class="btn" id="g-verify" type="button">Sign in</button></div></div>
+<form id="g-form"><label for="g-email">Email</label><input id="g-email" type="email" autocomplete="username" required>
+<label for="g-pass">Password</label><input id="g-pass" type="password" autocomplete="current-password" required>
+<div class="row" style="margin-top:12px"><button class="btn main" id="g-send">Sign in</button></div></form>
 <p id="g-msg" class="muted" style="margin-top:12px"></p>
 </div></section>
 <nav><div class="wrap" role="tablist">
@@ -245,17 +244,12 @@ const gate=$('gate'),appEls=[document.querySelector('nav'),document.querySelecto
 function showGate(on,msg){gate.hidden=!on;appEls.forEach(e=>e.hidden=on);if(msg!==undefined)$('g-msg').textContent=msg}
 $('g-form').addEventListener('submit',async e=>{
   e.preventDefault();if(!sb)return;
-  const email=$('g-email').value.trim();if(!email)return;
-  $('g-send').disabled=true;$('g-msg').textContent='Sending…';
-  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+  const email=$('g-email').value.trim(),password=$('g-pass').value;if(!email||!password)return;
+  $('g-send').disabled=true;$('g-msg').textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email,password});
   $('g-send').disabled=false;
-  if(error){$('g-msg').textContent='Could not send the email: '+error.message;return}
-  $('g-msg').textContent='Check your email for a sign-in link (or a 6-digit code to type below).';$('g-code-row').hidden=false;
-});
-$('g-verify').addEventListener('click',async()=>{
-  const email=$('g-email').value.trim(),token=$('g-code').value.trim();if(!email||!token)return;
-  const {error}=await sb.auth.verifyOtp({email,token,type:'email'});
-  if(error)$('g-msg').textContent='That code did not work: '+error.message;
+  if(error){$('g-msg').textContent=/invalid/i.test(error.message)?'That email and password don\'t match. Ask Zane to check your account.':'Could not sign in: '+error.message;return}
+  $('g-pass').value='';$('g-msg').textContent='';
 });
 $('signout').addEventListener('click',()=>sb&&sb.auth.signOut());
 
