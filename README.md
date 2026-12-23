@@ -6,11 +6,19 @@ Rani's companion app for Chewylicious: recipes (with storage notes), a storage l
 
 | Part | Where | What it does |
 |---|---|---|
-| `public/` | Static hosting (Cloudflare Pages) | The app itself: one HTML page plus `config.js` |
+| `public/` | Cloudflare Workers static assets (`wrangler.jsonc`) | The app itself: one HTML page plus `config.js` |
 | `supabase/migrations/` | Supabase Postgres | `chewy_*` tables, the email allow list, row-level security |
+| `supabase/functions/link-login/` | Supabase Edge Function (JWT check off) | Turns a personal link into a sign-in |
 | `supabase/functions/chat/` | Supabase Edge Function | Talks to the Claude API with tools for her data, weather (Open-Meteo) and web search |
 
-Sign-in is by email link (Supabase Auth). Only emails listed in `chewy_allowed_emails` can read or change anything.
+Sign-in is by **personal secret link**: opening it signs that device in, with no email or password. A password sign-in also works as a fallback. Only emails listed in `chewy_allowed_emails` can read or change anything.
+
+```sql
+select chewy_make_link('someone@example.com', 'Rani');  -- makes a link (and adds the email to the allow list)
+select chewy_revoke_links('someone@example.com');       -- turns all of that person's links off
+```
+
+Only a SHA-256 hash of each link key is stored (`chewy_access_links`). The `link-login` function swaps a valid key for a one-time Supabase sign-in token, so no email is ever sent. Treat a link like a password: anyone who has it can get in until it's revoked.
 
 All tables use the `chewy_` prefix because they share a Supabase project with other apps.
 
@@ -19,11 +27,8 @@ All tables use the `chewy_` prefix because they share a Supabase project with ot
 1. **Allow list**: in the Supabase SQL editor run
    `insert into chewy_allowed_emails (email) values ('rani@example.com'), ('you@example.com');`
 2. **Claude API key**: create a key at console.anthropic.com and add some credit. Set a monthly spend limit there too. Then add it in Supabase under **Edge Functions → Secrets** as `ANTHROPIC_API_KEY`.
-3. **Hosting**: in Cloudflare go to **Workers & Pages → Create → Pages → Connect to Git**, then pick this repo. Leave the build command empty and set the output directory to `public`. Every merge to `main` then goes live by itself.
-4. **Sign-in links**: in Supabase under **Authentication → URL Configuration**, set the Site URL to the Pages address (for example `https://chewylicious.pages.dev`) and add it under Redirect URLs.
-5. *(Optional)* To let her type a code instead of tapping a link, add `{{ .Token }}` to the **Magic Link** email template.
-
-Supabase's built-in email sender only allows a few emails an hour. That's plenty for two people. If sign-in emails stop arriving, set up custom SMTP under **Authentication → Emails**.
+3. **Hosting**: done. The Cloudflare Worker `chewylicious` (https://chewylicious.azbarfield.workers.dev) builds from this repo, and every merge to `main` goes live by itself. `wrangler.jsonc` limits what gets served to `public/`.
+4. **Accounts**: in Supabase go to **Authentication → Users → Add user → Create new user**. Enter the email and a password, tick **Auto Confirm User**, then save. No email is sent. The email must also be on the allow list from step 1.
 
 ## Settings for the chat function
 
@@ -41,6 +46,6 @@ Every chat turn is written to `chewy_chat_log`, with the question, the answer, a
 
 ## Deploying changes
 
-- Page: merge to `main` and Cloudflare Pages redeploys.
+- Page: merge to `main` and the Cloudflare Worker redeploys.
 - Database: add a new file in `supabase/migrations/` and apply it (`supabase db push`, or paste it into the SQL editor).
-- Chat function: `supabase functions deploy chat --project-ref bhreywpgjieronbkdxvb`.
+- Functions: `supabase functions deploy chat --project-ref bhreywpgjieronbkdxvb`, and `supabase functions deploy link-login --no-verify-jwt --project-ref bhreywpgjieronbkdxvb`.
